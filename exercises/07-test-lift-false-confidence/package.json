@@ -1,0 +1,25 @@
+{
+  "name": "exercise-07-test-lift-false-confidence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test lift bij bestaande code: laat AI edge cases voorstellen, houd enkel betekenisvolle tests en ontmasker groene-maar-betekenisloze tests met de mutaties.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "@typescript-eslint/eslint-plugin": "^8.10.0",
+    "@typescript-eslint/parser": "^8.10.0",
+    "eslint": "^9.13.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.10.0",
+    "vitest": "^2.1.3"
+  }
+}

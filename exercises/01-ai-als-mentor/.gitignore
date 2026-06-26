@@ -1,0 +1,10 @@
+# PHP / Composer
+/vendor/
+composer.lock
+
+# PHPUnit
+/.phpunit.cache/
+.phpunit.result.cache
+
+# PHP_CodeSniffer
+.phpcs.cache

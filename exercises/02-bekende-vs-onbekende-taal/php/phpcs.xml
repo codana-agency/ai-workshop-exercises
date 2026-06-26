@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<ruleset name="kata">
+  <description>PSR-12 coding standard for the Roman numeral kata.</description>
+  <rule ref="PSR-12"/>
+  <file>src</file>
+  <file>tests</file>
+</ruleset>

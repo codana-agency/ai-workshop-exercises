@@ -1,0 +1,25 @@
+{
+  "name": "exercise-04-spec-driven-feature",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Spec-driven feature: schrijf eerst de spec, laat AI gaten zoeken, bouw daarna tot de rode acceptance-tests groen zijn.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "@typescript-eslint/eslint-plugin": "^8.10.0",
+    "@typescript-eslint/parser": "^8.10.0",
+    "eslint": "^9.13.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.10.0",
+    "vitest": "^2.1.3"
+  }
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# EXERCISE: deze pre-commit hook is een lege scaffold en dwingt nog NIETS af.
+# Maak hiervan een echte guard: laat ongewenste code niet meer gecommit worden.
+# Denk aan lint, format-check, typecheck en tests. Voorbeeld (uitcommentarieerd):
+#
+#   npm run lint
+#   npm run format
+#   npm run typecheck
+#   npm test
+#
+# Husky activeert deze hook na `npm install` (script "prepare": "husky").
+# Tot je hierboven iets activeert, blokkeert deze hook geen enkele commit.
+
+exit 0

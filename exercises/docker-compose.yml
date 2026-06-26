@@ -1,0 +1,49 @@
+name: ai-workshop-exercises
+
+# Shared definition for both services: the prebuilt polyglot image, the repo
+# bind-mounted at /workspace/exercises, and a named volume per dependency
+# directory so the host files never shadow the baked node_modules / vendor.
+x-common: &common
+  image: ${WORKSHOP_IMAGE:-ghcr.io/codana-agency/ai-workshop-exercises:latest}
+  pull_policy: missing
+  stdin_open: true
+  tty: true
+  volumes:
+    - .:/workspace/exercises
+    - nm_02ts:/workspace/exercises/02-bekende-vs-onbekende-taal/typescript/node_modules
+    - nm_04:/workspace/exercises/04-spec-driven-feature/node_modules
+    - nm_05fe:/workspace/exercises/05-fullstack-feature-slice/frontend/node_modules
+    - nm_07:/workspace/exercises/07-test-lift-false-confidence/node_modules
+    - nm_09:/workspace/exercises/09-sturen-via-guards/node_modules
+    - vendor_01:/workspace/exercises/01-ai-als-mentor/vendor
+    - vendor_02php:/workspace/exercises/02-bekende-vs-onbekende-taal/php/vendor
+    - vendor_08:/workspace/exercises/08-refactor-gedragsbehoud/vendor
+
+services:
+  # General-purpose container for any exercise: shell, tests, lint.
+  #   docker compose run --rm workshop bash
+  #   docker compose run --rm workshop _setup/run.sh test 06
+  workshop:
+    <<: *common
+    working_dir: /workspace/exercises
+    command: ["bash"]
+
+  # Exercise 05 with its servers published to the host.
+  #   docker compose run --service-ports --rm ex05 _setup/serve-05.sh
+  ex05:
+    <<: *common
+    working_dir: /workspace/exercises/05-fullstack-feature-slice
+    ports:
+      - "5000:5000"
+      - "5173:5173"
+    command: ["bash", "/workspace/exercises/_setup/serve-05.sh"]
+
+volumes:
+  nm_02ts:
+  nm_04:
+  nm_05fe:
+  nm_07:
+  nm_09:
+  vendor_01:
+  vendor_02php:
+  vendor_08:

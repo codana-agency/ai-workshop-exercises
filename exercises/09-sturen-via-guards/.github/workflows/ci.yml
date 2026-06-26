@@ -1,0 +1,29 @@
+name: CI
+
+# EXERCISE: deze CI-pipeline is bewust minimaal. Ze draait alleen de tests en
+# laat lint/format/typecheck links liggen, waardoor ongewenst gedrag toch
+# binnenkomt. Scherp deze workflow aan tot een echte guard.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      # EXERCISE: voeg hier de ontbrekende guard-stappen toe, bv.:
+      #   - run: npm run lint
+      #   - run: npm run format
+      #   - run: npm run typecheck
+      - run: npm test

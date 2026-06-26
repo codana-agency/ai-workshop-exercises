@@ -1,0 +1,19 @@
+[project]
+name = "kata-roman-numerals-py"
+version = "0.1.0"
+description = "Roman numeral kata (Python) for exercise 02."
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 90
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

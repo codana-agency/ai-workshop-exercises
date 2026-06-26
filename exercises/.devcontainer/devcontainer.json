@@ -1,0 +1,34 @@
+{
+  "name": "ai-workshop-exercises",
+  "image": "ghcr.io/codana-agency/ai-workshop-exercises:latest",
+  "workspaceFolder": "/workspace/exercises",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/exercises,type=bind,consistency=cached",
+  "mounts": [
+    "source=nm_02ts,target=/workspace/exercises/02-bekende-vs-onbekende-taal/typescript/node_modules,type=volume",
+    "source=nm_04,target=/workspace/exercises/04-spec-driven-feature/node_modules,type=volume",
+    "source=nm_05fe,target=/workspace/exercises/05-fullstack-feature-slice/frontend/node_modules,type=volume",
+    "source=nm_07,target=/workspace/exercises/07-test-lift-false-confidence/node_modules,type=volume",
+    "source=nm_09,target=/workspace/exercises/09-sturen-via-guards/node_modules,type=volume",
+    "source=vendor_01,target=/workspace/exercises/01-ai-als-mentor/vendor,type=volume",
+    "source=vendor_02php,target=/workspace/exercises/02-bekende-vs-onbekende-taal/php/vendor,type=volume",
+    "source=vendor_08,target=/workspace/exercises/08-refactor-gedragsbehoud/vendor,type=volume"
+  ],
+  "forwardPorts": [5000, 5173],
+  "portsAttributes": {
+    "5000": { "label": "Exercise 05 API (Flask)" },
+    "5173": { "label": "Exercise 05 frontend (Vite)" }
+  },
+  "postCreateCommand": "bash _setup/install-all.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "bmewburn.vscode-intelephense-client",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  }
+}
