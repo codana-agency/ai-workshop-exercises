@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering in the Age of AI</title>
+<link rel="stylesheet" href="ds/fonts.css">
+<link rel="stylesheet" href="ds/colors.css">
+<link rel="stylesheet" href="ds/typography.css">
+<link rel="stylesheet" href="ds/spacing.css">
+<style>
+  :root {
+    /* projection type scale */
+    --t-divider-num: 30px;
+    --t-divider: 156px;
+    --t-title: 88px;
+    --t-statement: 104px;
+    --t-lead: 46px;
+    --t-subtitle: 38px;
+    --t-body: 31px;
+    --t-small: 25px;
+    --t-label: 24px;
+    /* frame padding */
+    --pad-x: 112px;
+    --pad-y: 92px;
+    --gap-title: 46px;
+    /* tweakable */
+    --deck-accent: var(--zl-dodger-blue);
+    --body-scale: 1;
+  }
+
+  html, body { margin: 0; background: #0a0f17; }
+  deck-stage:not(:defined) { visibility: hidden; }
+  deck-stage { --deck-bg: #0a0f17; }
+
+  /* ---- shared slide chrome ---- */
+  section { box-sizing: border-box; overflow: hidden; font-family: var(--font-display); position: relative; }
+  .label { position: absolute; left: var(--pad-x); top: 70px; font-family: var(--font-ui); font-weight: 600;
+           font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase; }
+  .lockup { position: absolute; right: var(--pad-x); top: 64px; display: flex; align-items: center; gap: 13px; }
+  .lockup [data-icon] svg { height: 24px; width: auto; display: block; }
+  .lockup .wm { font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: 0.05em; }
+  .pg { position: absolute; left: var(--pad-x); bottom: 60px; font-family: var(--font-ui); font-size: 24px; letter-spacing: 0.04em; }
+
+  /* two-tone stacked caps header (brand content header) */
+  .head { font-family: var(--font-display); font-weight: 700; font-size: var(--t-title);
+          line-height: 0.9; letter-spacing: -0.012em; text-transform: uppercase; }
+  .head .a { display: block; color: var(--zl-tangaroa); }
+  .head .b { display: block; color: var(--deck-accent); }
+
+  .body { font-family: var(--font-body); font-size: calc(var(--t-body) * var(--body-scale));
+          line-height: 1.62; color: var(--zl-ink-700); max-width: 16em; }
+  .body b { color: var(--zl-tangaroa); font-weight: 700; }
+  .hl { color: var(--deck-accent); }
+
+  /* ghost word */
+  .ghost { position: absolute; font-family: var(--font-display); font-weight: 800; line-height: 0.78;
+           text-transform: lowercase; pointer-events: none; user-select: none; }
+
+  /* =========================================================
+     CONTENT (white) — default left-text layout
+     ========================================================= */
+  .s-content { background: var(--zl-white); padding: var(--pad-y) var(--pad-x) 96px; display: flex; flex-direction: column; }
+  .s-content .label { color: var(--zl-ink-500); }
+  .s-content .lockup { color: var(--zl-tangaroa); }
+  .s-content .head { margin: 92px 0 var(--gap-title); }
+
+  /* =========================================================
+     SECTION DIVIDER (Tangaroa)
+     ========================================================= */
+  .s-divider { background: var(--zl-tangaroa); color: var(--zl-white); padding: var(--pad-y) var(--pad-x);
+               display: flex; flex-direction: column; justify-content: center; }
+  .s-divider .num { font-family: var(--font-ui); font-weight: 600; font-size: var(--t-divider-num);
+                    letter-spacing: 0.22em; color: var(--deck-accent); margin-bottom: 30px; }
+  .s-divider .dh { font-family: var(--font-display); font-weight: 700; font-size: var(--t-divider);
+                   line-height: 0.86; letter-spacing: -0.02em; text-transform: uppercase; max-width: 14em; }
+  .s-divider .dh .a { display: block; }
+  .s-divider .dh .b { display: block; color: var(--deck-accent); }
+  .s-divider .dsub { font-family: var(--font-body); font-size: var(--t-subtitle); color: rgba(255,255,255,0.72);
+                     margin-top: 44px; max-width: 20em; line-height: 1.5; }
+  .s-divider .ghost { right: -28px; bottom: -64px; font-size: 320px; color: rgba(255,255,255,0.055); }
+  .s-divider .label, .s-divider .lockup { color: rgba(255,255,255,0.55); }
+
+  /* =========================================================
+     TITLE (photo + Tangaroa veil)
+     ========================================================= */
+  .s-title { background: var(--zl-tangaroa); color: var(--zl-white); }
+  .s-title .bg { position: absolute; inset: 0; background: url(assets/photo-team-1.png) center/cover no-repeat; }
+  .s-title .veil { position: absolute; inset: 0;
+     background: linear-gradient(95deg, rgba(4,26,59,0.94) 30%, rgba(4,26,59,0.74) 64%, rgba(4,26,59,0.45) 100%); }
+  .s-title .inner { position: absolute; inset: 0; padding: var(--pad-y) var(--pad-x); display: flex; flex-direction: column; justify-content: flex-end; }
+  .s-title .eyebrow { font-family: var(--font-ui); font-weight: 600; font-size: var(--t-label);
+                      letter-spacing: 0.18em; text-transform: uppercase; color: var(--zl-aqua); margin-bottom: 28px; }
+  .s-title h1 { font-family: var(--font-display); font-weight: 800; font-size: 116px; line-height: 0.92;
+                letter-spacing: -0.02em; margin: 0; max-width: 13em; }
+  .s-title .tsub { font-family: var(--font-body); font-size: 38px; color: rgba(255,255,255,0.82); margin-top: 34px; }
+  .s-title .lockup { color: var(--zl-white); }
+
+  /* =========================================================
+     QUOTE (Tangaroa)
+     ========================================================= */
+  .s-quote { background: var(--zl-tangaroa); color: var(--zl-white); padding: var(--pad-y) 150px;
+             display: flex; flex-direction: column; justify-content: center; }
+  .s-quote .mark { font-family: var(--font-display); font-weight: 800; font-size: 220px; line-height: 0.5;
+                   color: var(--deck-accent); height: 96px; }
+  .s-quote .q { font-family: var(--font-body); font-weight: 700; font-size: 56px; line-height: 1.3;
+                letter-spacing: -0.005em; max-width: 22em; margin-top: 26px; }
+  .s-quote .q .hl { color: var(--deck-accent); }
+  .s-quote .by { font-family: var(--font-ui); font-size: 24px; color: rgba(255,255,255,0.6);
+                 margin-top: 46px; letter-spacing: 0.02em; }
+  .s-quote .lockup { color: var(--zl-white); }
+
+  /* =========================================================
+     STATEMENT (white, big left text)
+     ========================================================= */
+  .s-statement { background: var(--zl-white); padding: var(--pad-y) var(--pad-x);
+                 display: flex; flex-direction: column; justify-content: center; }
+  .s-statement .st { font-family: var(--font-display); font-weight: 700; font-size: var(--t-statement);
+                     line-height: 1.0; letter-spacing: -0.02em; color: var(--zl-tangaroa); max-width: 15.5em; }
+  .s-statement .st .hl { color: var(--deck-accent); }
+  .s-statement .sub { font-family: var(--font-body); font-size: var(--t-subtitle); color: var(--zl-ink-700);
+                      margin-top: 40px; max-width: 27em; line-height: 1.55; }
+  .s-statement .label { color: var(--zl-ink-500); }
+  .s-statement .lockup { color: var(--zl-tangaroa); }
+  .s-statement .ghost { right: -20px; bottom: -58px; font-size: 280px; color: var(--zl-tangaroa-tint); }
+
+  /* ---- reusable bits ---- */
+  .num-list { display: flex; flex-direction: column; gap: 22px; }
+  .nrow { display: flex; align-items: baseline; gap: 26px; }
+  .nrow .n { font-family: var(--font-ui); font-weight: 600; font-size: 24px; color: var(--deck-accent);
+             min-width: 42px; letter-spacing: 0.04em; }
+  .nrow .nt { font-family: var(--font-body); font-size: calc(var(--t-body) * var(--body-scale)); line-height: 1.45; color: var(--zl-ink-700); }
+  .nrow .nt b { color: var(--zl-tangaroa); font-weight: 700; }
+
+  .cols { display: grid; gap: 40px; }
+  .col-h { font-family: var(--font-display); font-weight: 700; font-size: 30px; color: var(--zl-tangaroa);
+           text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 14px; }
+  .col-h .k { color: var(--deck-accent); display: block; font-size: 24px; font-family: var(--font-ui);
+              letter-spacing: 0.14em; margin-bottom: 12px; }
+  .col-b { font-family: var(--font-body); font-size: 26px; line-height: 1.5; color: var(--zl-ink-700); }
+
+  .panel { background: var(--zl-surface-alt); padding: 48px 46px; }
+  .panel.dark { background: var(--zl-tangaroa); color: var(--zl-white); }
+  .panel.dark .col-h { color: var(--zl-white); }
+  .panel.dark .col-b { color: rgba(255,255,255,0.82); }
+
+  /* table */
+  table.lv { border-collapse: collapse; width: 100%; font-family: var(--font-ui); }
+  table.lv th { text-align: left; font-weight: 600; font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase;
+                color: var(--zl-ink-500); padding: 0 28px 20px; border-bottom: 2px solid var(--zl-tangaroa); }
+  table.lv td { padding: 26px 28px; border-bottom: 1px solid var(--zl-line); vertical-align: top; }
+  table.lv .lvl { font-family: var(--font-display); font-weight: 700; font-size: 30px; color: var(--zl-tangaroa); }
+  table.lv .tool { display: block; font-family: var(--font-ui); font-weight: 500; font-size: 24px; color: var(--zl-ink-500); margin-top: 8px; }
+  table.lv .num { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--deck-accent); }
+  table.lv td.cell { font-family: var(--font-body); font-size: 24px; line-height: 1.4; color: var(--zl-ink-700); }
+  table.lv tr:last-child td { border-bottom: none; }
+
+  .stepper { display: flex; gap: 0; align-items: stretch; }
+  .step { flex: 1; padding: 0 30px; border-left: 2px solid var(--zl-line); }
+  .step:first-child { border-left: none; padding-left: 0; }
+  .step .sk { font-family: var(--font-display); font-weight: 800; font-size: 56px; color: var(--deck-accent); line-height: 1; }
+  .step .sl { font-family: var(--font-display); font-weight: 700; font-size: 27px; color: var(--zl-tangaroa); margin: 16px 0 8px; text-transform: uppercase; }
+  .step .sd { font-family: var(--font-body); font-size: 24px; line-height: 1.4; color: var(--zl-ink-500); }
+
+  .grid7 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px 64px; }
+  .gitem { display: flex; gap: 22px; align-items: baseline; }
+  .gitem .gn { font-family: var(--font-ui); font-weight: 600; font-size: 24px; color: var(--deck-accent); min-width: 34px; }
+  .gitem .gk { font-family: var(--font-display); font-weight: 700; font-size: 27px; color: var(--zl-tangaroa); }
+  .gitem .gd { font-family: var(--font-body); font-size: 24px; color: var(--zl-ink-500); line-height: 1.4; }
+
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+  .fcard { border-top: 3px solid var(--deck-accent); padding-top: 24px; }
+  .fcard .fk { font-family: var(--font-display); font-weight: 700; font-size: 28px; color: var(--zl-tangaroa); text-transform: uppercase; }
+  .fcard .fd { font-family: var(--font-body); font-size: 24px; color: var(--zl-ink-700); line-height: 1.45; margin-top: 12px; }
+
+  .chiprow { display: flex; gap: 16px; flex-wrap: wrap; }
+  .chip { font-family: var(--font-ui); font-weight: 500; font-size: 24px; padding: 12px 24px;
+          border: 1.5px solid rgba(255,255,255,0.4); border-radius: var(--radius-sm); color: var(--zl-white); }
+
+  .from-to { display: flex; align-items: center; gap: 56px; margin: 8px 0; }
+  .ft { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 0.95; }
+  .ft .lab { font-family: var(--font-ui); font-weight: 600; font-size: 24px; letter-spacing: 0.14em; display: block; margin-bottom: 14px; }
+  .ft.old .w { font-size: 76px; color: var(--zl-ink-500); }
+  .ft.old .lab { color: var(--zl-ink-500); }
+  .ft.new .w { font-size: 96px; color: var(--zl-tangaroa); }
+  .ft.new .lab { color: var(--deck-accent); }
+  .ft.new .w em { color: var(--deck-accent); font-style: normal; }
+  .arrow { font-size: 88px; color: var(--deck-accent); font-weight: 300; line-height: 0.8; }
+
+  .photo-split { display: grid; grid-template-columns: 1fr 0.86fr; gap: 0; }
+  .photo-split .left { padding: var(--pad-y) 72px 96px var(--pad-x); display: flex; flex-direction: column; }
+  .photo-split .right { background: var(--zl-gray) center/cover no-repeat; }
+
+  /* poll slide (Dodger ground) */
+  .s-poll { background: var(--zl-dodger-blue); color: var(--zl-white); padding: var(--pad-y) var(--pad-x);
+            display: flex; flex-direction: column; justify-content: center; }
+  .s-poll .label { color: rgba(255,255,255,0.7); }
+  .s-poll .lockup { color: var(--zl-white); }
+  .s-poll .pq { font-family: var(--font-display); font-weight: 800; font-size: 96px; line-height: 0.96;
+                letter-spacing: -0.02em; max-width: 13em; }
+  .s-poll .join { font-family: var(--font-ui); font-weight: 600; font-size: 28px; letter-spacing: 0.04em;
+                  margin-top: 48px; color: rgba(255,255,255,0.92); }
+  .s-poll .join .code { background: rgba(255,255,255,0.16); padding: 6px 18px; border-radius: var(--radius-sm); margin-left: 10px; }
+  .s-poll .pchips { display: flex; gap: 18px; margin-top: 40px; flex-wrap: wrap; }
+
+  .note { font-family: var(--font-ui); font-size: 24px; color: var(--zl-ink-500); margin-top: 28px; letter-spacing: 0.02em; }
+  .note .dot { color: var(--deck-accent); margin-right: 10px; }
+
+  /* Entrance is transform-only (no opacity fade) so content stays visible
+     even where the compositor freezes animations (capture / print / PDF). */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-deck-active] .anim { animation: rise 0.55s cubic-bezier(0.16,1,0.3,1) both; }
+    [data-deck-active] .anim.d1 { animation-delay: 0.07s; }
+    [data-deck-active] .anim.d2 { animation-delay: 0.14s; }
+    [data-deck-active] .anim.d3 { animation-delay: 0.21s; }
+    @keyframes rise { from { transform: translateY(20px); } to { transform: translateY(0); } }
+  }
+</style>
+</head>
+<body>
+
+<template id="__bundler_thumbnail" data-bg-color="#041A3B">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect x="150" y="250" width="640" height="14" rx="2" fill="#FFFFFF"/>
+    <rect x="150" y="300" width="900" height="58" rx="4" fill="#FFFFFF"/>
+    <rect x="150" y="372" width="720" height="58" rx="4" fill="#1C84FF"/>
+    <rect x="150" y="470" width="500" height="12" rx="2" fill="#1C84FF"/>
+    <rect x="150" y="500" width="400" height="12" rx="2" fill="#2B3A4F"/>
+  </svg>
+</template>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- 0 · TITLE -->
+  <section class="s-title" data-label="Title" data-screen-label="Title">
+    <div class="bg"></div>
+    <div class="veil"></div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="inner">
+      <div class="eyebrow anim">Internal · Engineering</div>
+      <h1 class="anim d1">Engineering in the Age of AI</h1>
+      <div class="tsub anim d2">From writing code to orchestrating agents.</div>
+    </div>
+  </section>
+
+  <!-- 1 · AGENDA -->
+  <section class="s-content" data-label="Five themes">
+    <div class="label">Agenda</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">FIVE</span><span class="b">THEMES</span></div>
+    <div class="num-list anim d1" style="max-width: 1180px;">
+      <div class="nrow"><span class="n">01</span><span class="nt"><b>Mindset &amp; the shift</b> — where the developer's role is heading</span></div>
+      <div class="nrow"><span class="n">02</span><span class="nt"><b>Levels of autonomy</b> — from chat to vibe coding</span></div>
+      <div class="nrow"><span class="n">03</span><span class="nt"><b>Practical tips</b> — how to work with AI right now</span></div>
+      <div class="nrow"><span class="n">04</span><span class="nt"><b>Putting AI to work</b> — reviews, feedback, and beyond</span></div>
+      <div class="nrow"><span class="n">05</span><span class="nt"><b>Spec-driven development</b> — the spec becomes the contract</span></div>
+    </div>
+  </section>
+
+  <!-- 2 · DIVIDER 01 -->
+  <section class="s-divider" data-label="01 The Shift">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="num anim">01 — Mindset</div>
+    <div class="dh anim d1"><span class="a">THE</span><span class="b">SHIFT</span></div>
+    <div class="dsub anim d2">The developer's role is moving up the abstraction ladder.</div>
+    <div class="ghost">shift</div>
+  </section>
+
+  <!-- 3 · CODE MONKEY -> ENGINEER -->
+  <section class="s-content" data-label="Code monkey to engineer">
+    <div class="label">The role shifts</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">THE ROLE</span><span class="b">SHIFTS</span></div>
+    <div class="from-to anim d1">
+      <div class="ft old"><span class="lab">From</span><span class="w">Code monkey</span></div>
+      <div class="arrow">→</div>
+      <div class="ft new"><span class="lab">To</span><span class="w"><em>Engineer</em></span></div>
+    </div>
+    <div class="body anim d2" style="max-width: 30em; margin-top: 28px;">From writing lines of code to <b>understanding problems, designing solutions, and orchestrating agents</b> to build them. AI takes over the <span class="hl">how</span> — you keep the <span class="hl">what</span> and the <span class="hl">why</span>.</div>
+  </section>
+
+  <!-- 4 · CODE WAS NEVER THE GOAL -->
+  <section class="s-statement" data-label="Code was never the goal">
+    <div class="label">Why this works</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="st anim">Code was <span class="hl">never</span> the goal.</div>
+    <div class="sub anim d1">It was always a means to get from <b>problem</b> to <b>solution</b>. As AI absorbs the implementation details, the code itself becomes an <b>artifact</b> — a by-product of solving the problem, not the product.</div>
+    <div class="ghost">why</div>
+  </section>
+
+  <!-- 5 · THREE NEW ROLES -->
+  <section class="s-content" data-label="Three new roles">
+    <div class="label">Moving left on the ladder</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">MOVING</span><span class="b">LEFT</span></div>
+    <div class="cols anim d1" style="grid-template-columns: repeat(3, 1fr); gap: 56px; max-width: 1500px;">
+      <div>
+        <div class="col-h"><span class="k">01</span>Orchestrator</div>
+        <div class="col-b">You decide which agents run, in what order, and with which context.</div>
+      </div>
+      <div>
+        <div class="col-h"><span class="k">02</span>Discerner</div>
+        <div class="col-b">You judge whether an agent's output is correct, safe, and fit for the situation.</div>
+      </div>
+      <div>
+        <div class="col-h"><span class="k">03</span>Architect</div>
+        <div class="col-b">You design the structure of the solution and the boundaries agents operate within.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · FOWLER QUOTE -->
+  <section class="s-quote" data-label="Humans on the loop">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="mark">“</div>
+    <div class="q anim">Don't micromanage what agents produce. Build and guard the <span class="hl">loop</span> itself — the guidelines, quality checks, and workflows that steer them.</div>
+    <div class="by anim d1">— Martin Fowler, on <span style="color: var(--zl-aqua);">“humans on the loop”</span></div>
+  </section>
+
+  <!-- 7 · SILOS -> FULLSTACK -->
+  <section class="s-content photo-split" data-label="From silos to fullstack" style="padding: 0;">
+    <div class="left">
+      <div class="label">Specialisation, rethought</div>
+      <div class="head anim"><span class="a">FROM SILOS</span><span class="b">TO FULLSTACK</span></div>
+      <div class="body anim d1" style="max-width: 22em; margin-top: 40px;">Frontend and backend is an <b>org chart</b>, not how a solution works — a user never feels the API boundary. AI drops the cost of working outside your layer, and the <b>architect role</b> needs a <span class="hl">fullstack view</span> by definition.</div>
+      <div class="note anim d2"><span class="dot">▸</span>Breadth grows in value next to depth — not instead of it.</div>
+    </div>
+    <div class="right" style="background-image: url(assets/photo-office.png);"></div>
+  </section>
+
+  <!-- 8 · DIVIDER 02 -->
+  <section class="s-divider" data-label="02 Levels of Autonomy">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="num anim">02 — Autonomy</div>
+    <div class="dh anim d1"><span class="a">LEVELS OF</span><span class="b">AUTONOMY</span></div>
+    <div class="dsub anim d2">How much can the AI do on its own — from answering to acting?</div>
+    <div class="ghost">auto</div>
+  </section>
+
+  <!-- 9 · LIVE POLL -->
+  <section class="s-poll" data-label="How do you use AI today">
+    <div class="label">Live</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="pq anim">How do you use AI today?</div>
+    <div class="join anim d1">Join the poll at <b>menti.com</b><span class="code">## ## ##</span></div>
+    <div class="pchips anim d2">
+      <span class="chip">Chat</span>
+      <span class="chip">Autocomplete</span>
+      <span class="chip">Agentic</span>
+      <span class="chip">Vibe coding</span>
+    </div>
+  </section>
+
+  <!-- 10 · FOUR LEVELS TABLE -->
+  <section class="s-content" data-label="Four levels of autonomy">
+    <div class="label">A ladder of autonomy</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim" style="margin-bottom: 40px;"><span class="a">FOUR</span><span class="b">LEVELS</span></div>
+    <table class="lv anim d1">
+      <thead>
+        <tr><th style="width: 60px;">#</th><th style="width: 380px;">Level</th><th>The AI does…</th><th>You do…</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="num">1</span></td>
+          <td><span class="lvl">Chat</span><span class="tool">ChatGPT · Claude.ai</span></td>
+          <td class="cell">Answers questions. No access to your codebase.</td>
+          <td class="cell">Implement everything yourself.</td>
+        </tr>
+        <tr>
+          <td><span class="num">2</span></td>
+          <td><span class="lvl">Autocomplete</span><span class="tool">Copilot · Cursor Tab</span></td>
+          <td class="cell">Suggests code as you type. Reactive, low-friction.</td>
+          <td class="cell">Steer, accept, or reject.</td>
+        </tr>
+        <tr>
+          <td><span class="num">3</span></td>
+          <td><span class="lvl">Agentic coding</span><span class="tool">Claude Code · Cursor Agent</span></td>
+          <td class="cell">Reads files, writes code, runs tests, fixes errors — across steps.</td>
+          <td class="cell">Give direction and review.</td>
+        </tr>
+        <tr>
+          <td><span class="num">4</span></td>
+          <td><span class="lvl">Vibe coding</span><span class="tool">Lovable · Bolt</span></td>
+          <td class="cell">Builds whole features or apps from a description.</td>
+          <td class="cell">Describe what you want.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 11 · EXECUTOR -> DIRECTOR -->
+  <section class="s-statement" data-label="From executor to director">
+    <div class="label">What changes for you</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="st anim">Each step up makes you the <span class="hl">director</span>, not the executor.</div>
+    <div class="sub anim d1">More autonomy for the AI means more responsibility on you — to set the direction, judge the output, and own the result.</div>
+    <div class="ghost">role</div>
+  </section>
+
+  <!-- 12 · DIVIDER 03 -->
+  <section class="s-divider" data-label="03 Practical Tips">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="num anim">03 — Practice</div>
+    <div class="dh anim d1"><span class="a">PRACTICAL</span><span class="b">TIPS</span></div>
+    <div class="dsub anim d2">A guide for now — the transition phase, not the end state.</div>
+    <div class="ghost">now</div>
+  </section>
+
+  <!-- 13 · PRINCIPLES FOR NOW -->
+  <section class="s-content" data-label="Principles for now">
+    <div class="label">Habits for the transition</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">PRINCIPLES</span><span class="b">FOR NOW</span></div>
+    <div class="num-list anim d1" style="gap: 18px; max-width: 1480px;">
+      <div class="nrow"><span class="n">01</span><span class="nt"><b>Keep AI subordinate</b> — use it to brainstorm, spec and plan; you lead the implementation.</span></div>
+      <div class="nrow"><span class="n">02</span><span class="nt"><b>Keep coding</b> — write 20–100% by hand, depending on how critical the task is. The number drops as your judgement grows.</span></div>
+      <div class="nrow"><span class="n">03</span><span class="nt"><b>Steer with pseudocode</b> — shrink the distance between your thinking and the AI's output.</span></div>
+      <div class="nrow"><span class="n">04</span><span class="nt"><b>Respect your review limit</b> — never generate more than you can thoroughly review in one sitting. If it's too big, split it.</span></div>
+      <div class="nrow"><span class="n">05</span><span class="nt"><b>Only delegate the known</b> — don't outsource what you couldn't build yourself (unless it's a deliberate experiment).</span></div>
+      <div class="nrow"><span class="n">06</span><span class="nt"><b>Use it as an assistant</b> — ad-hoc generation, docs, research, and a sparring partner to sharpen your approach.</span></div>
+    </div>
+  </section>
+
+  <!-- 14 · GUARDS -->
+  <section class="s-content" data-label="Guards and hooks">
+    <div class="label">More autonomy needs more safety nets</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">GUARDS</span><span class="b">&amp; HOOKS</span></div>
+    <div class="four anim d1" style="margin-top: 12px;">
+      <div class="fcard"><div class="fk">Lint &amp; format</div><div class="fd">Consistent style, whoever — or whatever — wrote the code.</div></div>
+      <div class="fcard"><div class="fk">Test</div><div class="fd">Unit and integration tests run before every commit or push.</div></div>
+      <div class="fcard"><div class="fk">Build</div><div class="fd">Validate that the app still builds before code enters the repo.</div></div>
+      <div class="fcard"><div class="fk">E2E</div><div class="fd">End-to-end checks as the last net before production code.</div></div>
+    </div>
+    <div class="note anim d2" style="margin-top: 56px; font-size: 26px;"><span class="dot">▸</span>Pre-commit and pre-push hooks compensate for the loss of manual control.</div>
+  </section>
+
+  <!-- 15 · CODE STRUCTURE -->
+  <section class="s-content" data-label="Contain the sprawl">
+    <div class="label">Generated code tends to spread</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">CONTAIN</span><span class="b">THE SPRAWL</span></div>
+    <div class="cols anim d1" style="grid-template-columns: 1fr 1fr; gap: 64px; max-width: 1500px;">
+      <div class="panel">
+        <div class="col-h"><span class="k">React</span>Feature-Sliced Design</div>
+        <div class="col-b">Group code by feature, not by file type. The AI then generates everything a feature needs in one place.</div>
+      </div>
+      <div class="panel">
+        <div class="col-h"><span class="k">E2E testing</span>Page Object Model</div>
+        <div class="col-b">Encapsulate page interactions in objects. Generated tests stay maintainable and free of tangled logic.</div>
+      </div>
+    </div>
+    <div class="note anim d2" style="margin-top: 44px; font-size: 25px;"><span class="dot">▸</span>The closer related code sits, the easier it is for AI to find the right context.</div>
+  </section>
+
+  <!-- 16 · PRIMM -->
+  <section class="s-content" data-label="In unknown terrain">
+    <div class="label">Junior, or a language you don't yet know</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">UNKNOWN</span><span class="b">TERRAIN</span></div>
+    <div class="stepper anim d1" style="margin-top: 8px;">
+      <div class="step"><div class="sk">P</div><div class="sl">Predict</div><div class="sd">Guess what the code will do before you run it.</div></div>
+      <div class="step"><div class="sk">R</div><div class="sl">Run</div><div class="sd">Execute it and see what actually happens.</div></div>
+      <div class="step"><div class="sk">I</div><div class="sl">Investigate</div><div class="sd">Work out why it behaves that way.</div></div>
+      <div class="step"><div class="sk">M</div><div class="sl">Modify</div><div class="sd">Change existing code before writing new.</div></div>
+      <div class="step"><div class="sk">M</div><div class="sl">Make</div><div class="sd">Only now build something of your own.</div></div>
+    </div>
+    <div class="note anim d2" style="margin-top: 52px; font-size: 26px;"><span class="dot">▸</span>AI makes it easy to jump straight to <b style="color:var(--zl-tangaroa)">Make</b> — but the skill you need is reading code and judging whether it's correct.</div>
+  </section>
+
+  <!-- 17 · WHERE YOU STAND -->
+  <section class="s-content" data-label="Where you stand">
+    <div class="label">Two tracks, same room</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">TWO</span><span class="b">TRACKS</span></div>
+    <div class="cols anim d1" style="grid-template-columns: 1fr 1fr; gap: 56px; max-width: 1540px;">
+      <div class="panel">
+        <div class="col-h"><span class="k">Learning the craft</span>Juniors &amp; new terrain</div>
+        <div class="col-b">Grind through the basics — write from scratch even when AI could do it. Use AI as a <b style="color:var(--zl-tangaroa)">mentor, not an executor</b>: ask “why”, “what would you do”, “what are the trade-offs?”</div>
+      </div>
+      <div class="panel dark">
+        <div class="col-h"><span class="k" style="color:var(--zl-aqua)">Spending your edge</span>Seniors</div>
+        <div class="col-b">Hand routine work to the AI and save your manual time for the most complex, mission-critical paths. Spend what you save on <b style="color:#fff">intense reviews</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 · DIVIDER 04 -->
+  <section class="s-divider" data-label="04 Put AI to Work">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="num anim">04 — Applied</div>
+    <div class="dh anim d1"><span class="a">PUT AI</span><span class="b">TO WORK</span></div>
+    <div class="dsub anim d2">Beyond “write this feature for me.”</div>
+    <div class="ghost">work</div>
+  </section>
+
+  <!-- 19 · BEYOND THE FEATURE -->
+  <section class="s-statement" data-label="Beyond write this feature">
+    <div class="label">Where the real wins hide</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="st anim">“Write this feature” is just <span class="hl">one</span> use.</div>
+    <div class="sub anim d1">Often the biggest gains sit in the steps <b>around</b> the coding: seeing risk sooner, doing better reviews, and processing feedback systematically.</div>
+    <div class="ghost">use</div>
+  </section>
+
+  <!-- 20 · AI AS REVIEWER -->
+  <section class="s-content" data-label="AI as your extra reviewer">
+    <div class="label">Two jobs around the review</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">EXTRA</span><span class="b">REVIEWER</span></div>
+    <div class="cols anim d1" style="grid-template-columns: 1fr 1fr; gap: 60px; max-width: 1540px;">
+      <div>
+        <div class="col-h"><span class="k">Let AI review</span>Run it as a second pair of eyes</div>
+        <div class="col-b">Point it at correctness, edge cases, security, missing tests, maintainability and architecture. The more concrete the ask, the more useful the feedback.</div>
+      </div>
+      <div>
+        <div class="col-h"><span class="k">Let AI process feedback</span>Group, then fix small</div>
+        <div class="col-b">Sort comments first: real bugs, style preferences, decisions, missing tests. Then let it make small, reviewable fixes — you stay in control.</div>
+      </div>
+    </div>
+    <div class="note anim d2" style="margin-top: 48px;"><span class="dot">▸</span>Live example — review → grouped fix, from a recent PR. <span style="color:var(--zl-ink-500)">(to add)</span></div>
+  </section>
+
+  <!-- 21 · DIVIDER 05 -->
+  <section class="s-divider" data-label="05 Spec-Driven Development">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="num anim">05 — Specs</div>
+    <div class="dh anim d1"><span class="a">SPEC-DRIVEN</span><span class="b">DEVELOPMENT</span></div>
+    <div class="dsub anim d2">When AI does the implementing, the spec is what you own.</div>
+    <div class="ghost">spec</div>
+  </section>
+
+  <!-- 22 · CASEL QUOTE -->
+  <section class="s-quote" data-label="The questions you ask">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="mark">“</div>
+    <div class="q anim">What separates an experienced builder from a new one isn't the tools. It's <span class="hl">the questions you ask</span> before the building starts.</div>
+    <div class="by anim d1">— Brian Casel, Agent OS</div>
+  </section>
+
+  <!-- 23 · THE CONTRACT -->
+  <section class="s-statement" data-label="The spec is the contract">
+    <div class="label">The question changes</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="st anim">The spec is the <span class="hl">contract</span>.</div>
+    <div class="sub anim d1">From “can I write this code?” to “can I describe what to build, why it's needed, and when it's correct?” The more autonomous the AI, the more explicit your intent must be.</div>
+    <div class="ghost">spec</div>
+  </section>
+
+  <!-- 24 · WHAT A GOOD SPEC CONTAINS -->
+  <section class="s-content" data-label="What a good spec contains">
+    <div class="label">The working document</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">A GOOD</span><span class="b">SPEC</span></div>
+    <div class="grid7 anim d1" style="max-width: 1560px;">
+      <div class="gitem"><span class="gn">01</span><div><span class="gk">Goal</span> <span class="gd">— which problem are we solving?</span></div></div>
+      <div class="gitem"><span class="gn">05</span><div><span class="gk">Constraints</span> <span class="gd">— technical, UX, architecture limits.</span></div></div>
+      <div class="gitem"><span class="gn">02</span><div><span class="gk">Scope</span> <span class="gd">— what's in, and what's out.</span></div></div>
+      <div class="gitem"><span class="gn">06</span><div><span class="gk">Acceptance criteria</span> <span class="gd">— when is it done?</span></div></div>
+      <div class="gitem"><span class="gn">03</span><div><span class="gk">Behaviour</span> <span class="gd">— what must the feature actually do?</span></div></div>
+      <div class="gitem"><span class="gn">07</span><div><span class="gk">Test expectations</span> <span class="gd">— what proves it works?</span></div></div>
+      <div class="gitem"><span class="gn">04</span><div><span class="gk">Edge cases</span> <span class="gd">— empty states, errors, exceptions.</span></div></div>
+      <div class="gitem"><span class="gn"></span><div><span class="gd" style="font-style:italic;">Ten lines for a small task; user stories &amp; non-goals for a big one.</span></div></div>
+    </div>
+  </section>
+
+  <!-- 25 · SPARRING PARTNER -->
+  <section class="s-content" data-label="AI as spec sparring partner">
+    <div class="label">Not just an executor</div>
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="head anim"><span class="a">POKE</span><span class="b">HOLES</span></div>
+    <div class="body anim d1" style="max-width: 26em; font-size: 34px;">Ask the AI to find the <b>gaps in your spec</b>: missing edge cases, unclear flows, conflicting requirements, error scenarios. It surfaces things you'd otherwise only find once the feature was already in test.</div>
+    <div class="note anim d2" style="margin-top: 44px; font-size: 26px;"><span class="dot">▸</span>Review shifts from “does the code look ok?” to <b style="color:var(--zl-tangaroa)">“does this meet the spec?”</b> — from taste to testable criteria.</div>
+  </section>
+
+  <!-- 26 · CLOSING -->
+  <section class="s-quote" data-label="Closing" style="padding-left: var(--pad-x); padding-right: var(--pad-x);">
+    <div class="lockup"><span data-icon></span><span class="wm">ZINDERLABS</span></div>
+    <div class="q anim" style="font-size: 72px; font-weight: 800; font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; max-width: 18em;">The more autonomous the AI, the more <span class="hl">the spec</span> matters.</div>
+    <div class="by anim d1" style="font-family: var(--font-body); font-size: 32px; color: rgba(255,255,255,0.78); margin-top: 38px;">Not the prompt as a one-off sentence — the specification as a working document.</div>
+  </section>
+
+</deck-stage>
+
+<script type="application/json" id="speaker-notes">
+[
+  "Welcome — this is a talk about how our job is changing. Not a tools demo, a mindset talk. The one-line version is right there: we're moving from writing code to orchestrating agents. Whatever your experience level, this applies to you — so I want everyone thinking about where they sit as we go. Let's start.",
+  "Quick map of where we're going. Five themes. First, the mindset — where the role is actually heading. Then the levels of autonomy, so we have shared language. Then the practical tips for working with AI today. Then putting AI to work beyond just generating features. And finally spec-driven development, which is where I think the real leverage is. Each builds on the last.",
+  "Theme one: the shift. The headline is simple — the developer's role is moving up the abstraction ladder. Let me unpack what that means and why it's actually good news.",
+  "Here's the shift in four words: code monkey to engineer. A code monkey is mainly busy producing lines of code. An engineer understands the problem, designs the solution, and orchestrates agents to build it. AI takes over the 'how' — the implementation detail — which frees you up for the 'what' and the 'why'. That's a promotion, not a threat.",
+  "And this works because code was never actually the goal. It was always just the means to get from a problem to a solution. So as AI absorbs the implementation, the code becomes an artifact — a by-product of solving the problem, not the thing you're really paid for. If that feels uncomfortable, sit with it — it reframes a lot.",
+  "As you move 'left' on that ladder, three roles show up. Orchestrator: you decide which agents run, in what order, with what context. Discerner: you judge whether the output is correct, safe, and appropriate. Architect: you design the structure and the boundaries the agents work inside. Notice none of these are about typing faster.",
+  "Martin Fowler frames the ideal position as 'humans on the loop' — not in the loop reviewing every keystroke, but on the loop, building and guarding the loop itself: the guidelines, the quality checks, the workflows that steer the agents. Don't micromanage the output. Build the system that produces good output.",
+  "This shift also changes how we think about specialisation. Frontend versus backend is an org chart — it's not how a solution actually works. A user never feels the API boundary. AI drops the cost of working outside your home layer dramatically, and the architect role we just talked about needs a fullstack view by definition. Depth still matters — but breadth is rising in value right alongside it.",
+  "Theme two: autonomy. The core question — how much can the AI do on its own, from just answering you to actually acting in your codebase?",
+  "Before I give you the framework — let's find out where this room actually is. Grab your phones, jump on the poll. How do you use AI today? Chat, autocomplete, agentic, or full vibe coding? No wrong answers — I just want a read on the room before we talk about the ladder. [Run the poll, react to the results.]",
+  "Here's the ladder. Level one, chat: it answers questions, no access to your code, you implement everything. Level two, autocomplete: suggestions as you type, you accept or reject. Level three, agentic: it reads files, writes code, runs tests, fixes errors across multiple steps — you give direction and review. Level four, vibe coding: describe it, get a working app. Most of us live around two and three today.",
+  "The thing to notice: every step up hands the AI more autonomy — and makes you the director, not the executor. More power for the tool means more responsibility on you to set direction, judge output, and own the result. Keep that in mind for the next section.",
+  "Theme three: practical tips. Big caveat first — these are a guide for now, for this transition phase where AI is powerful enough to use seriously but not reliable enough to trust blindly. Some of this advice will shift as the tools mature and as you build experience. Treat it as a starting position.",
+  "Six principles for right now. Keep AI subordinate — brainstorm and plan with it, but you lead implementation. Keep coding by hand, somewhere between 20 and 100% depending on how critical the task is; that number drops as your judgement grows. Steer with pseudocode to shrink the gap between your thinking and its output. Respect your review limit — never generate more than you can actually review in one sitting. Only delegate what you could build yourself. And use it as an assistant — docs, research, a sparring partner.",
+  "More autonomy means you need more automatic safety nets. As you let the AI do more, your pipeline has to check that the result still works. Linting and formatting for consistent style no matter who wrote it. Tests before every commit. A build check before code hits the repo. And end-to-end tests as the last net before production. Pre-commit and pre-push hooks are how the guards compensate for less manual control.",
+  "Generated code has a tendency to sprawl, so structure matters more, not less. In React, Feature-Sliced Design — group by feature, not by file type, so the AI puts everything a feature needs in one place. In E2E testing, the Page Object Model — encapsulate page interactions in objects so generated tests stay maintainable. The closer related code sits, the easier it is for the AI to find the right context.",
+  "Special note if you're in unfamiliar terrain — junior, or a language you don't know yet. There's a learning model called PRIMM: Predict, Run, Investigate, Modify, Make. Predict what code will do, run it, work out why it behaves that way, modify existing code, and only then make your own. AI makes it dangerously easy to jump straight to 'Make' — but the skill you actually need is reading code and judging whether it's correct.",
+  "Two tracks in this room, and they pull in opposite directions on purpose. If you're learning the craft: grind through the basics, write from scratch even when AI could do it, and use AI as a mentor — ask 'why', 'what would you do', 'what are the trade-offs' — not as an executor. If you're senior: hand the routine work to the AI and save your manual time for the complex, mission-critical paths — then spend what you save on really intense reviews.",
+  "Theme four: putting AI to work — beyond just 'write this feature for me'.",
+  "Because 'write this feature' is genuinely just one use. Often the biggest wins are in the steps around the coding — seeing risk sooner, doing better reviews, processing feedback systematically. That's where I want to point you.",
+  "Two concrete jobs around the review. First, let AI review your code — point it specifically at correctness, edge cases, security, missing tests, maintainability, architecture. The more concrete your ask, the more useful the feedback. Second, let AI process review feedback — group it first into real bugs, style, decisions, and missing tests, then make small reviewable fixes while you stay in control. I've got a live example from a recent PR to walk through here.",
+  "Last theme, and the one I care most about: spec-driven development. When the AI does the implementing, the spec is what you actually own.",
+  "Brian Casel from Agent OS puts it well — what separates an experienced builder from a new one isn't the tools, it's the questions you ask before the building starts. Who's using this? What's the core flow? Where are the edge cases? What are we explicitly not building?",
+  "So the spec becomes the contract between you and the agent. The question shifts from 'can I write this code?' to 'can I describe what to build, why it's needed, and when it's correct?' And the more autonomous the AI, the more explicit your intent has to be — a vague brief gets you code that technically runs but sits just beside the point.",
+  "A good spec doesn't have to be heavy. At minimum: the goal, the scope — what's in and out — the behaviour, the edge cases, the constraints, the acceptance criteria, and the test expectations. Ten lines is fine for a small task; bigger features get user stories and explicit non-goals. The point is clarity for both human and AI, not documentation for its own sake.",
+  "And here's the bit people miss — AI isn't just the executor of the spec, it's a great sparring partner for it. Ask it to poke holes: missing edge cases, unclear flows, conflicting requirements, error scenarios. It surfaces things you'd otherwise only discover once the feature was already in test. That also changes review — from 'does the code look ok?' to 'does this meet the spec?'. From taste to testable criteria.",
+  "So to close — the more autonomous the AI becomes, the more the spec matters. Not the prompt as a throwaway sentence, but the specification as a working document. The habits we talked about today — understanding what you review, decomposing problems yourself, steering with precision — those are exactly the skills you'll need as an orchestrator and architect. That's the job now. Thanks."
+]
+</script>
+
+<div id="tweaks-root"></div>
+
+<script src="ds/logo-inline.js"></script>
+<script src="deck-stage.js"></script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "accent": "#1C84FF",
+    "bodyScale": 1
+  }/*EDITMODE-END*/;
+
+  function applyVars(t) {
+    const root = document.documentElement;
+    root.style.setProperty('--deck-accent', t.accent);
+    root.style.setProperty('--body-scale', String(t.bodyScale));
+  }
+
+  function DeckTweaks() {
+    const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+    React.useEffect(() => { applyVars(t); }, [t]);
+    return (
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Accent" />
+        <TweakColor label="Highlight" value={t.accent}
+          options={['#1C84FF', '#00CCFF', '#FF5E00']}
+          onChange={(v) => setTweak('accent', v)} />
+        <TweakSection label="Type" />
+        <TweakSlider label="Body scale" value={t.bodyScale} min={0.85} max={1.2} step={0.05}
+          onChange={(v) => setTweak('bodyScale', v)} />
+      </TweaksPanel>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('tweaks-root')).render(<DeckTweaks />);
+</script>
+</body>
+</html>
