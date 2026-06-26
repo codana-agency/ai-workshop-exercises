@@ -1,18 +1,14 @@
 # AI Workshop Exercises
 
-Materiaal voor de **developer advanced** AI-workshop: presentatieslides plus negen
-hands-on oefeningen waarin je AI bewust inzet als mentor, discerner, architect,
-orchestrator of harness — niet alleen als code-generator.
+Materiaal voor de **developer advanced** AI-workshop: negen hands-on oefeningen
+waarin je AI bewust inzet als mentor, discerner, architect, orchestrator of harness
+— niet alleen als code-generator.
 
 > Deelnemersmateriaal is in het **Nederlands**. Code, identifiers en comments mogen
 > Engels zijn.
 
-## Wat zit erin?
-
-| Map | Inhoud |
-| --- | --- |
-| [`exercises/`](exercises/) | Negen zelfstandige starter-codebases (01–09), Docker-setup, devcontainer en Makefile |
-| [`slides/zinderlabs/`](slides/zinderlabs/) | Presentatiedeck *Engineering in the Age of AI* (HTML, offline te openen in de browser) |
+Alles staat in [`exercises/`](exercises/): negen zelfstandige starter-codebases
+(01–09), Docker-setup, devcontainer en Makefile.
 
 ## Snel starten (deelnemers)
 
@@ -31,11 +27,6 @@ orchestrator of harness — niet alleen als code-generator.
 4. **Werk in duo's** — output telt pas na menselijke review + groene tests.
 
 Volledige index, AI-rollen en leeswijzer: [`exercises/README.md`](exercises/README.md).
-
-## Presentatie
-
-Open [`slides/zinderlabs/AI Dev Deck.html`](slides/zinderlabs/AI%20Dev%20Deck.html) in
-een browser. Navigatie: pijltjestoetsen of spatie. Geen buildstap nodig.
 
 ## De negen oefeningen (kort)
 
@@ -65,8 +56,6 @@ oefeningen vormen een experimenteer-bibliotheek voor latere sessies.
 │   ├── Dockerfile
 │   ├── docker-compose.yml
 │   └── Makefile
-├── slides/
-│   └── zinderlabs/           # presentatiedeck
 └── .github/workflows/        # CI: bouwt en pusht de GHCR-image
 ```
 
